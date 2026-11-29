@@ -182,12 +182,10 @@ test.describe('Table footer interactions', () => {
   });
 
   test('clears visible rows and exports for an empty filter, then restores the first page', async ({ page }) => {
-    // Equal city values keep this pagination check independent of the filter trigger's header sorting.
-    const rows = ROWS.map(([, sales, cost]) => ['City', sales, cost]);
-    const { visualizationPage } = await openTable(page, 12, rows);
+    const { visualizationPage } = await openTable(page, 12);
 
     await visualizationPage.nextPage.click();
-    await expect(visualizationPage.tableCells).toHaveText(rows.slice(10, 20).flat());
+    await expect(visualizationPage.tableCells).toHaveText(ROWS.slice(10, 20).flat());
     await visualizationPage.filterCity('no-such-city');
 
     await expect(visualizationPage.noData).toBeVisible();
@@ -199,7 +197,7 @@ test.describe('Table footer interactions', () => {
 
     await expect(visualizationPage.noData).toBeHidden();
     await expect(visualizationPage.selectedPage).toHaveText('1');
-    await expect(visualizationPage.tableCells).toHaveText(rows.slice(0, 10).flat());
+    await expect(visualizationPage.tableCells).toHaveText(ROWS.slice(0, 10).flat());
   });
 
   test('clears visible rows and exports after an empty rerun, then restores new results', async ({ page }) => {
