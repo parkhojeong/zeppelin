@@ -41,6 +41,9 @@ export class NotebookVisualizationPage extends BasePage {
   readonly nextPage: Locator;
   readonly tableExportButton: Locator;
   readonly noData: Locator;
+  readonly cityHeader: Locator;
+  readonly citySortActive: Locator;
+  readonly filterSearch: Locator;
   private readonly sizeChanger: Locator;
   private readonly cityFilterTrigger: Locator;
   private readonly resultDisplay: Locator;
@@ -71,8 +74,19 @@ export class NotebookVisualizationPage extends BasePage {
     this.tableExportButton = this.resultDisplay.getByRole('button', { name: 'Export', exact: true });
     this.noData = this.resultDisplay.getByText('No Data', { exact: true });
     this.sizeChanger = this.pagination.locator('.ant-select-selector');
+    this.cityHeader = this.tableHeaders.filter({ hasText: 'city' });
     // JUSTIFIED: ng-zorro's icon-only filter trigger has no accessible label.
-    this.cityFilterTrigger = this.tableHeaders.filter({ hasText: 'city' }).locator('.filter-icon');
+    this.cityFilterTrigger = this.cityHeader.locator('.filter-icon');
+    // JUSTIFIED: ng-zorro marks the active sort direction only with this class, not with aria-sort.
+    this.citySortActive = this.cityHeader.locator(
+      '.ant-table-column-sorter-up.active, .ant-table-column-sorter-down.active'
+    );
+    this.filterSearch = page.getByPlaceholder('Search...', { exact: true });
+  }
+
+  async openCityFilter(): Promise<void> {
+    await this.cityFilterTrigger.click();
+    await expect(this.filterSearch).toBeVisible();
   }
 
   async downloadVisibleCsv(): Promise<Download> {
@@ -90,8 +104,8 @@ export class NotebookVisualizationPage extends BasePage {
   }
 
   async filterCity(term: string): Promise<void> {
-    await this.cityFilterTrigger.click();
-    const search = this.page.getByPlaceholder('Search...', { exact: true });
+    await this.openCityFilter();
+    const search = this.filterSearch;
     await search.fill(term);
     await search.press('Enter');
     await search.press('Escape');

@@ -141,6 +141,46 @@ test.describe('Table footer interactions', () => {
     });
   });
 
+  test('opens a column filter without changing the sort order or the displayed rows', async ({ page }) => {
+    const { visualizationPage } = await test.step('Given an unsorted table result on page one', () =>
+      openTable(page, 12));
+
+    const firstPage = ROWS.slice(0, 10).flat();
+
+    await expect(visualizationPage.citySortActive).toHaveCount(0);
+
+    await test.step('Given the paragraph is already selected', async () => {
+      // Selecting an unfocused paragraph can scroll it between mousedown and mouseup, which drops that first click.
+      await visualizationPage.tableCells.first().click();
+      await expect(visualizationPage.tableCells).toHaveText(firstPage);
+    });
+
+    await test.step('When the user opens the city filter without entering a term', async () => {
+      await visualizationPage.openCityFilter();
+    });
+
+    await test.step('Then the column stays unsorted and page one keeps its rows', async () => {
+      await expect(visualizationPage.filterSearch).toHaveValue('');
+      await expect(visualizationPage.citySortActive).toHaveCount(0);
+      await expect(visualizationPage.selectedPage).toHaveText('1');
+      await expect(visualizationPage.tableCells).toHaveText(firstPage);
+    });
+
+    await test.step('Then closing the filter still leaves the rows unsorted', async () => {
+      await visualizationPage.filterSearch.press('Escape');
+      await expect(visualizationPage.filterSearch).toBeHidden();
+      await expect(visualizationPage.citySortActive).toHaveCount(0);
+      await expect(visualizationPage.tableCells).toHaveText(firstPage);
+    });
+
+    await test.step('Then clicking the header title still sorts the column', async () => {
+      await visualizationPage.cityHeader.getByText('city', { exact: true }).click();
+      await expect(visualizationPage.citySortActive).toHaveCount(1);
+      await expect(visualizationPage.tableCells.first()).toHaveText('City1');
+      await expect(visualizationPage.tableCells.nth(3)).toHaveText('City10');
+    });
+  });
+
   test('clears visible rows and exports for an empty filter, then restores the first page', async ({ page }) => {
     // Equal city values keep this pagination check independent of the filter trigger's header sorting.
     const rows = ROWS.map(([, sales, cost]) => ['City', sales, cost]);
