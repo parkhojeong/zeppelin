@@ -67,6 +67,7 @@
             class="ant-table-filter-icon filter-icon"
             [class.ant-table-filter-open]="dropdown.nzVisible"
             nz-dropdown
+            (click)="$event.stopPropagation()"
           ></i>
           <nz-dropdown-menu #filterMenu="nzDropdownMenu">
             <ul nz-menu class="th-dropdown">
